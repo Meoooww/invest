@@ -1,6 +1,12 @@
 /*
+!/*.md
+!/vnpy-architecture.svg
 !/.gitignore
 !/.gitmodules
 !/quant-trader/
 !/vnpy/
 !/vnpy_futu/
+
+# 本地书籍和读书摘要
+/book/
+/book_summary/
