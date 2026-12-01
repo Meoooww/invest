@@ -4,10 +4,10 @@
 
 ## 1. 克隆父仓库，按需加载代码
 
-父仓库维护[交易笔记](note.md)、[一期技术需求与开发计划](TRD-一期.md)及其[架构图](vnpy-architecture.svg)。只看或修改文档时，普通克隆即可。将下面的占位符替换为父仓库的 Git 地址或本地路径。
+父仓库维护[交易笔记](note.md)、[一期技术需求与开发计划](TRD-一期.md)及其[架构图](vnpy-architecture.svg)。只看或修改文档时，普通克隆即可。
 
 ```bash
-git clone '<父仓库地址或路径>' invest
+git clone https://github.com/Meoooww/invest.git
 cd invest
 ```
 
