@@ -1,0 +1,9 @@
+[submodule "quant-trader"]
+	path = quant-trader
+	url = https://github.com/Meoooww/quant-trader.git
+[submodule "vnpy"]
+	path = vnpy
+	url = https://github.com/vnpy/vnpy.git
+[submodule "vnpy_futu"]
+	path = vnpy_futu
+	url = https://github.com/Meoooww/vnpy_futu
