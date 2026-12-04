@@ -36,6 +36,7 @@ git submodule update --init --recursive
 - macOS，Homebrew 已安装
 - 本机 Python 3.14 对 vnpy/futu-api 太新，**必须用 Python 3.12**
 - 运行富途脚本时需启动并登录 **Futu OpenD**（[下载](https://openapi.futunn.com/futu-api-doc/)），API 端口 `11111`
+- 网络固定使用：vpn-香港-规则
 
 ### 2.2 一次性搭建
 

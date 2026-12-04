@@ -29,9 +29,9 @@
 **选用 vn.py 4.5.0**。理由：
 - 券商中立：核心只定义统一的 `BaseGateway`，每个券商一个独立插件，策略代码不依赖具体券商，换券商只换插件和配置。
 - 一个 `MainEngine` 可同时加载多个网关（如富途 + 币安）。
-- 实现一个新券商只需继承 `BaseGateway`，实现 `connect / close / subscribe / send_order / cancel_order / query_account / query_position / query_history`，并通过 `on_tick / on_order / on_trade / on_position / on_account` 推送事件。
 
 
+期选 vn.py，是为了用同一套交易系统做港美股和加密货币，让策略与具体券商解耦。拿“部分成交”举例。如果策略直接调用 futu-api，它当然能收到富途的部分成交回报。等二期接 OKX，又会收到另一种格式的回报。要让订单面板、策略和手表通知用同一种方式理解“委托了多少、成交了多少”，你就得自己定义统一的订单格式，把两家的回报转成这个格式，再分发给各个模块。
 
 ---
 
@@ -87,23 +87,23 @@
 ### 4.3 当前决策
 - **第一阶段使用富途模拟盘**验证整条链路。
 - 长桥改造暂停，代码保留。
-- 加密货币使用 `vnpy_binance`（币安测试网）。
+
 
 
 ---
 
-## 5. 当前工程状态
+## 5. 工程状态
 
 ### 5.1 目录结构（`C:\Users\mage\Documents\workplace\invest`）
 
 | 路径 | 说明 |
 |---|---|
-| `vnpy/` | vn.py 主仓库（`git clone --depth 1`），4.5.0，以 `-e` 安装 |
-| `vnpy_futu/` | 富途网关官方插件，原样 clone，以 `-e` 安装 |
-| `vnpy_binance/` | 币安网关（veighna-global），原样 clone，以 `-e` 安装 |
-| `vnpy_longbridge/` | 长桥网关第三方插件原始代码（只读参考） |
+| `vnpy/` | vn.py 主仓库（`git clone --depth 1`），4.5.0，以 `-e` 安装，无修改 |
+| `vnpy_futu/` | 富途网关插件，原样 clone，社区已实现，无修改，**vnpy团队插件**|
 | `quant-trader/` | **自有 git 仓库**，用于存放需要改造的代码 |
 | `.venv/` | Python 3.12 虚拟环境，所有插件共用 |
+
+注意：后期有时间需要审计vnpy、vnpy_futu的安全性
 
 ### 5.2 环境
 - Python 3.12（`py -3.12`），系统代理 `http://127.0.0.1:7890`。
@@ -111,47 +111,8 @@
 - 已安装：`vnpy 4.5.0`、`longport 5.0.0`、`futu-api 10.12.7208`、`vnpy_rest`、`vnpy_websocket`、`vnpy_ctastrategy`。
 - 导入验证通过：`vnpy`、`vnpy_binance`、`vnpy_futu`、`vnpy_longbridge`。
 
-### 5.3 quant-trader 仓库
-- `9ca021b`：基线提交，导入 `BrokerQL/vnpy_longbridge@f543126`（Apache-2.0）原始代码。
-- 未提交：`vnpy_longbridge/longbridge_gateway.py` 已按 longport 5.0 重写（见 6.2）。
-- 待清理：`__all__` 中多余的 `date`；`longbridge_datafeed.py` 尚未适配。
 
 ---
-
-## 6. 各插件兼容性评估
-
-### 6.1 vnpy_futu（静态评估，未连 OpenD 实测）
-可导入；`send_order` 符合 vn.py 约定；委托/成交走推送。发现的问题：
-
-| # | 问题 | 影响 | 优先级 |
-|---|---|---|---|
-| 1 | 所有时间戳按 `Asia/Shanghai` 处理 | 美股 tick/K 线时间偏差 12–13 小时 | 高（做美股必修） |
-| 2 | `query_history` 使用 pandas 2.x 已删除的 `DataFrame.append` | 历史数据需翻页时崩溃 | 高 |
-| 3 | 连接参数"环境"默认 `REAL` | 误连实盘风险 | 高 |
-| 4 | 不识别 A 股通代码；一个连接只能接一个市场 | 港股/美股需分别连接 | 中 |
-| 5 | `query_history` 仅支持 1 分钟 K 线 | 日线等需另行实现 | 中 |
-| 6 | `send_order` 失败时返回空字符串，未推送 REJECTED | 策略无法感知拒单 | 中 |
-
-处理方式：先连 OpenD 模拟环境实测，确认报错后在新仓库中修改（遵循"需改造则新建 git 仓库"的约定，可并入 `quant-trader` 或单独建仓）。
-
-### 6.2 vnpy_longbridge（暂时不动）
-| 问题 | 原因 |
-|---|---|
-| 连接即报错 `TypeError: cannot create 'builtins.Config' instances` | longport 5.0 删除了 `Config(...)` 构造器，需用 `Config.from_apikey(...)` |
-| 订阅报错 | `QuoteContext.subscribe` 删除了第三个参数 |
-| 下单不符合 vn.py 约定 | 直接返回券商订单号，未推送 `OrderData` |
-| 导入时全局修改 vn.py UI 表格列 | 影响同时加载的其他网关 |
-| 每秒轮询 4 个接口、每个行情推送同步请求盘口 | 易触发限流（交易 API：30 秒内 ≤30 次） |
-| 无模拟盘开关 | — |
-
-
----
-
-
----
-
-
-
 
 ## 附录
 
